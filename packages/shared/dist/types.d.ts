@@ -4,6 +4,27 @@ export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'EDITED_APPRO
 export type ActorType = 'agent' | 'user' | 'system';
 export type SupportedLanguage = 'en' | 'te' | 'hi' | 'ta' | 'kn' | 'ml' | 'mr' | 'bn' | 'gu';
 export type DocumentVerificationStatus = 'verified' | 'draft' | 'expired';
+export type TravelTripType = 'family' | 'honeymoon' | 'friends' | 'solo' | 'corporate' | 'group_tour' | 'pilgrimage' | 'other';
+export interface TravelLeadDetails {
+    destination?: string;
+    origin_city?: string;
+    travel_month?: string;
+    travel_start_date?: string;
+    duration_days?: number;
+    adults?: number;
+    children?: number;
+    travelers_total?: number;
+    trip_type?: TravelTripType;
+    budget_inr?: number;
+    budget_basis?: 'total' | 'per_person';
+    special_requests?: string[];
+}
+export interface LeadScore {
+    score: number;
+    tier: 'hot' | 'warm' | 'cold';
+    reasons: string[];
+    next_best_action: string;
+}
 export interface LeadExtractionResult {
     name?: string;
     phone?: string;
@@ -14,11 +35,15 @@ export interface LeadExtractionResult {
     budget?: string;
     timeframe?: string;
     questions?: string[];
-    intent?: 'purchase_inquiry' | 'price_check' | 'support' | 'general_inquiry' | 'refund_request' | 'spam';
+    intent?: 'purchase_inquiry' | 'travel_inquiry' | 'price_check' | 'support' | 'general_inquiry' | 'refund_request' | 'spam';
     sentiment?: 'positive' | 'neutral' | 'urgent' | 'frustrated';
     missing_information: string[];
     recommended_action: string;
     confidence: number;
+    travel?: TravelLeadDetails;
+    lead_score?: LeadScore;
+    extraction_source?: 'gemini' | 'rules';
+    extraction_note?: string;
 }
 export interface ProductContextItem {
     id: string;

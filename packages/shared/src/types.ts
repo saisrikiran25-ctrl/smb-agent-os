@@ -52,6 +52,40 @@ export type SupportedLanguage =
 // Document verification status in Knowledge Hub
 export type DocumentVerificationStatus = 'verified' | 'draft' | 'expired';
 
+// Travel-specific lead details (travel vertical)
+export type TravelTripType =
+  | 'family'
+  | 'honeymoon'
+  | 'friends'
+  | 'solo'
+  | 'corporate'
+  | 'group_tour'
+  | 'pilgrimage'
+  | 'other';
+
+export interface TravelLeadDetails {
+  destination?: string;
+  origin_city?: string;
+  travel_month?: string; // e.g. "December 2026"
+  travel_start_date?: string; // ISO date (YYYY-MM-DD) when the customer gives an exact date
+  duration_days?: number;
+  adults?: number;
+  children?: number;
+  travelers_total?: number;
+  trip_type?: TravelTripType;
+  budget_inr?: number;
+  budget_basis?: 'total' | 'per_person';
+  special_requests?: string[];
+}
+
+// Deterministic lead score computed by code (not the model)
+export interface LeadScore {
+  score: number; // 0-100
+  tier: 'hot' | 'warm' | 'cold';
+  reasons: string[];
+  next_best_action: string;
+}
+
 // Extracted Lead Fields structure (Section 5, 11)
 export interface LeadExtractionResult {
   name?: string;
@@ -63,11 +97,22 @@ export interface LeadExtractionResult {
   budget?: string;
   timeframe?: string;
   questions?: string[];
-  intent?: 'purchase_inquiry' | 'price_check' | 'support' | 'general_inquiry' | 'refund_request' | 'spam';
+  intent?:
+    | 'purchase_inquiry'
+    | 'travel_inquiry'
+    | 'price_check'
+    | 'support'
+    | 'general_inquiry'
+    | 'refund_request'
+    | 'spam';
   sentiment?: 'positive' | 'neutral' | 'urgent' | 'frustrated';
   missing_information: string[];
   recommended_action: string;
   confidence: number;
+  travel?: TravelLeadDetails;
+  lead_score?: LeadScore;
+  extraction_source?: 'gemini' | 'rules';
+  extraction_note?: string;
 }
 
 // Product Context Item (Section 11)

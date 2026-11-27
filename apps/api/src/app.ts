@@ -9,6 +9,7 @@ import { auditRouter } from './routes/audit.routes';
 import { evalRouter } from './routes/eval.routes';
 import { dashboardRouter } from './routes/dashboard.routes';
 import { webhookRouter } from './routes/webhook.routes';
+import { describeAIEngine } from './ai';
 
 export const app = express();
 
@@ -18,6 +19,28 @@ app.use(express.json());
 // Health Check
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', service: 'smb-agent-os-api', timestamp: new Date().toISOString() });
+});
+
+// Public demo configuration: which business the demo runs as and which AI engine is active.
+app.get('/api/config', (req, res) => {
+  const info = describeAIEngine();
+  const travel = info.vertical === 'travel';
+  res.json({
+    ...info,
+    demo_business: travel
+      ? {
+          companyName: process.env.DEMO_BUSINESS_NAME || 'Demo Travel Advisors (Mumbai)',
+          name: process.env.DEMO_OWNER_NAME || 'Travel Desk',
+          email: 'owner@demo-travel.local',
+          industry: 'Travel & Tourism',
+        }
+      : {
+          companyName: 'Sri Balaji Agro Supplies (Hyderabad)',
+          name: 'Venkatesh Rao',
+          email: 'venkatesh@balajiagro.in',
+          industry: 'Agri-Inputs & Distribution',
+        },
+  });
 });
 
 // Mount Routes

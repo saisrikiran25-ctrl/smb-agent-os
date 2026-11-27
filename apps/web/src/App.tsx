@@ -21,6 +21,8 @@ export function App() {
   const [workspaceData, setWorkspaceData] = useState<any | null>(null);
   const [team, setTeam] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [config, setConfig] = useState<any | null>(null);
+  const isTravel = config?.vertical === 'travel';
 
   // Auto-authenticate or bootstrap tenant for instant demo
   useEffect(() => {
@@ -29,16 +31,28 @@ export function App() {
 
   const bootstrapSession = async () => {
     try {
+      const cfg = await ApiClient.getConfig().catch(() => null);
+      setConfig(cfg);
+      const demo = cfg?.demo_business || {
+        companyName: 'Sri Balaji Agro Supplies (Hyderabad)',
+        name: 'Venkatesh Rao',
+        email: 'venkatesh@balajiagro.in',
+        industry: 'Agri-Inputs & Distribution',
+      };
+
+      // Reuse the stored session only if it belongs to the same demo business
+      // and the API still knows the tenant (the in-memory database resets on restart).
       let auth = ApiClient.getAuth();
-      if (!auth.token || !auth.tenantId) {
-        // Auto-signup default demo tenant
-        const signupRes = await ApiClient.signup({
-          companyName: 'Sri Balaji Agro Supplies (Hyderabad)',
-          name: 'Venkatesh Rao',
-          email: 'venkatesh@balajiagro.in',
-          password: 'Password123!',
-          industry: 'Agri-Inputs & Distribution',
-        });
+      let valid = false;
+      if (auth.token && auth.tenantId && localStorage.getItem('smb_demo_business') === demo.companyName) {
+        const ws = await ApiClient.getWorkspace().catch(() => null);
+        valid = Boolean(ws?.tenant?.id);
+      }
+
+      if (!valid) {
+        ApiClient.clearAuth();
+        const signupRes = await ApiClient.signup({ ...demo, password: 'Password123!' });
+        localStorage.setItem('smb_demo_business', demo.companyName);
         setSession(signupRes);
       }
       await refreshAllData();
@@ -105,8 +119,8 @@ export function App() {
   return (
     <div className="min-h-screen bg-[#070a11] text-slate-100 flex flex-col font-sans">
       <Navbar
-        tenantName={workspaceData?.tenant?.name || 'Sri Balaji Agro Supplies'}
-        userName={session?.user?.name || 'Venkatesh Rao'}
+        tenantName={workspaceData?.tenant?.name || config?.demo_business?.companyName || 'Demo Business'}
+        userName={session?.user?.name || config?.demo_business?.name || 'Owner'}
         userRole={session?.user?.role || 'Owner'}
         pendingCount={approvals.length}
       />
@@ -137,7 +151,7 @@ export function App() {
             )}
 
             {activeTab === 'simulator' && (
-              <LeadSimulator onLeadTriggered={refreshAllData} />
+              <LeadSimulator onLeadTriggered={refreshAllData} isTravel={isTravel} engine={config} />
             )}
 
             {activeTab === 'knowledge' && (

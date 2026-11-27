@@ -1,0 +1,4 @@
+# Local secrets (API keys) must never be committed.
+.env
+.env.local
+apps/*/.env

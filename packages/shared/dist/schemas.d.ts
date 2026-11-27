@@ -13,14 +13,54 @@ export declare const LeadExtractionResultSchema: z.ZodObject<{
     budget: z.ZodOptional<z.ZodString>;
     timeframe: z.ZodOptional<z.ZodString>;
     questions: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
-    intent: z.ZodDefault<z.ZodEnum<["purchase_inquiry", "price_check", "support", "general_inquiry", "refund_request", "spam"]>>;
+    intent: z.ZodDefault<z.ZodEnum<["purchase_inquiry", "travel_inquiry", "price_check", "support", "general_inquiry", "refund_request", "spam"]>>;
     sentiment: z.ZodDefault<z.ZodEnum<["positive", "neutral", "urgent", "frustrated"]>>;
     missing_information: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
     recommended_action: z.ZodDefault<z.ZodString>;
     confidence: z.ZodDefault<z.ZodNumber>;
+    travel: z.ZodOptional<z.ZodLazy<z.ZodObject<{
+        destination: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodString>>, string | undefined, string | null | undefined>;
+        origin_city: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodString>>, string | undefined, string | null | undefined>;
+        travel_month: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodString>>, string | undefined, string | null | undefined>;
+        travel_start_date: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodString>>, string | undefined, string | null | undefined>;
+        duration_days: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodNumber>>, number | undefined, number | null | undefined>;
+        adults: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodNumber>>, number | undefined, number | null | undefined>;
+        children: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodNumber>>, number | undefined, number | null | undefined>;
+        travelers_total: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodNumber>>, number | undefined, number | null | undefined>;
+        trip_type: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodEnum<["family", "honeymoon", "friends", "solo", "corporate", "group_tour", "pilgrimage", "other"]>>>, "family" | "honeymoon" | "friends" | "solo" | "corporate" | "group_tour" | "pilgrimage" | "other" | undefined, "family" | "honeymoon" | "friends" | "solo" | "corporate" | "group_tour" | "pilgrimage" | "other" | null | undefined>;
+        budget_inr: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodNumber>>, number | undefined, number | null | undefined>;
+        budget_basis: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodEnum<["total", "per_person"]>>>, "total" | "per_person" | undefined, "total" | "per_person" | null | undefined>;
+        special_requests: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodArray<z.ZodString, "many">>>, string[], string[] | null | undefined>;
+    }, "strip", z.ZodTypeAny, {
+        special_requests: string[];
+        destination?: string | undefined;
+        origin_city?: string | undefined;
+        travel_month?: string | undefined;
+        travel_start_date?: string | undefined;
+        duration_days?: number | undefined;
+        adults?: number | undefined;
+        children?: number | undefined;
+        travelers_total?: number | undefined;
+        trip_type?: "family" | "honeymoon" | "friends" | "solo" | "corporate" | "group_tour" | "pilgrimage" | "other" | undefined;
+        budget_inr?: number | undefined;
+        budget_basis?: "total" | "per_person" | undefined;
+    }, {
+        destination?: string | null | undefined;
+        origin_city?: string | null | undefined;
+        travel_month?: string | null | undefined;
+        travel_start_date?: string | null | undefined;
+        duration_days?: number | null | undefined;
+        adults?: number | null | undefined;
+        children?: number | null | undefined;
+        travelers_total?: number | null | undefined;
+        trip_type?: "family" | "honeymoon" | "friends" | "solo" | "corporate" | "group_tour" | "pilgrimage" | "other" | null | undefined;
+        budget_inr?: number | null | undefined;
+        budget_basis?: "total" | "per_person" | null | undefined;
+        special_requests?: string[] | null | undefined;
+    }>>>;
 }, "strip", z.ZodTypeAny, {
     questions: string[];
-    intent: "purchase_inquiry" | "price_check" | "support" | "general_inquiry" | "refund_request" | "spam";
+    intent: "purchase_inquiry" | "travel_inquiry" | "price_check" | "support" | "general_inquiry" | "refund_request" | "spam";
     sentiment: "positive" | "neutral" | "urgent" | "frustrated";
     missing_information: string[];
     recommended_action: string;
@@ -33,6 +73,20 @@ export declare const LeadExtractionResultSchema: z.ZodObject<{
     requested_time?: string | undefined;
     budget?: string | undefined;
     timeframe?: string | undefined;
+    travel?: {
+        special_requests: string[];
+        destination?: string | undefined;
+        origin_city?: string | undefined;
+        travel_month?: string | undefined;
+        travel_start_date?: string | undefined;
+        duration_days?: number | undefined;
+        adults?: number | undefined;
+        children?: number | undefined;
+        travelers_total?: number | undefined;
+        trip_type?: "family" | "honeymoon" | "friends" | "solo" | "corporate" | "group_tour" | "pilgrimage" | "other" | undefined;
+        budget_inr?: number | undefined;
+        budget_basis?: "total" | "per_person" | undefined;
+    } | undefined;
 }, {
     name?: string | undefined;
     phone?: string | undefined;
@@ -43,10 +97,161 @@ export declare const LeadExtractionResultSchema: z.ZodObject<{
     budget?: string | undefined;
     timeframe?: string | undefined;
     questions?: string[] | undefined;
-    intent?: "purchase_inquiry" | "price_check" | "support" | "general_inquiry" | "refund_request" | "spam" | undefined;
+    intent?: "purchase_inquiry" | "travel_inquiry" | "price_check" | "support" | "general_inquiry" | "refund_request" | "spam" | undefined;
     sentiment?: "positive" | "neutral" | "urgent" | "frustrated" | undefined;
     missing_information?: string[] | undefined;
     recommended_action?: string | undefined;
+    confidence?: number | undefined;
+    travel?: {
+        destination?: string | null | undefined;
+        origin_city?: string | null | undefined;
+        travel_month?: string | null | undefined;
+        travel_start_date?: string | null | undefined;
+        duration_days?: number | null | undefined;
+        adults?: number | null | undefined;
+        children?: number | null | undefined;
+        travelers_total?: number | null | undefined;
+        trip_type?: "family" | "honeymoon" | "friends" | "solo" | "corporate" | "group_tour" | "pilgrimage" | "other" | null | undefined;
+        budget_inr?: number | null | undefined;
+        budget_basis?: "total" | "per_person" | null | undefined;
+        special_requests?: string[] | null | undefined;
+    } | undefined;
+}>;
+export declare const TravelLeadDetailsSchema: z.ZodObject<{
+    destination: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodString>>, string | undefined, string | null | undefined>;
+    origin_city: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodString>>, string | undefined, string | null | undefined>;
+    travel_month: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodString>>, string | undefined, string | null | undefined>;
+    travel_start_date: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodString>>, string | undefined, string | null | undefined>;
+    duration_days: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodNumber>>, number | undefined, number | null | undefined>;
+    adults: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodNumber>>, number | undefined, number | null | undefined>;
+    children: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodNumber>>, number | undefined, number | null | undefined>;
+    travelers_total: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodNumber>>, number | undefined, number | null | undefined>;
+    trip_type: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodEnum<["family", "honeymoon", "friends", "solo", "corporate", "group_tour", "pilgrimage", "other"]>>>, "family" | "honeymoon" | "friends" | "solo" | "corporate" | "group_tour" | "pilgrimage" | "other" | undefined, "family" | "honeymoon" | "friends" | "solo" | "corporate" | "group_tour" | "pilgrimage" | "other" | null | undefined>;
+    budget_inr: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodNumber>>, number | undefined, number | null | undefined>;
+    budget_basis: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodEnum<["total", "per_person"]>>>, "total" | "per_person" | undefined, "total" | "per_person" | null | undefined>;
+    special_requests: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodArray<z.ZodString, "many">>>, string[], string[] | null | undefined>;
+}, "strip", z.ZodTypeAny, {
+    special_requests: string[];
+    destination?: string | undefined;
+    origin_city?: string | undefined;
+    travel_month?: string | undefined;
+    travel_start_date?: string | undefined;
+    duration_days?: number | undefined;
+    adults?: number | undefined;
+    children?: number | undefined;
+    travelers_total?: number | undefined;
+    trip_type?: "family" | "honeymoon" | "friends" | "solo" | "corporate" | "group_tour" | "pilgrimage" | "other" | undefined;
+    budget_inr?: number | undefined;
+    budget_basis?: "total" | "per_person" | undefined;
+}, {
+    destination?: string | null | undefined;
+    origin_city?: string | null | undefined;
+    travel_month?: string | null | undefined;
+    travel_start_date?: string | null | undefined;
+    duration_days?: number | null | undefined;
+    adults?: number | null | undefined;
+    children?: number | null | undefined;
+    travelers_total?: number | null | undefined;
+    trip_type?: "family" | "honeymoon" | "friends" | "solo" | "corporate" | "group_tour" | "pilgrimage" | "other" | null | undefined;
+    budget_inr?: number | null | undefined;
+    budget_basis?: "total" | "per_person" | null | undefined;
+    special_requests?: string[] | null | undefined;
+}>;
+export declare const TravelExtractionResponseSchema: z.ZodObject<{
+    name: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodString>>, string | undefined, string | null | undefined>;
+    intent: z.ZodDefault<z.ZodEnum<["travel_inquiry", "general_inquiry", "support", "refund_request", "spam"]>>;
+    sentiment: z.ZodDefault<z.ZodEnum<["positive", "neutral", "urgent", "frustrated"]>>;
+    questions: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodArray<z.ZodString, "many">>>, string[], string[] | null | undefined>;
+    confidence: z.ZodDefault<z.ZodNumber>;
+    travel: z.ZodObject<{
+        destination: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodString>>, string | undefined, string | null | undefined>;
+        origin_city: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodString>>, string | undefined, string | null | undefined>;
+        travel_month: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodString>>, string | undefined, string | null | undefined>;
+        travel_start_date: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodString>>, string | undefined, string | null | undefined>;
+        duration_days: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodNumber>>, number | undefined, number | null | undefined>;
+        adults: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodNumber>>, number | undefined, number | null | undefined>;
+        children: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodNumber>>, number | undefined, number | null | undefined>;
+        travelers_total: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodNumber>>, number | undefined, number | null | undefined>;
+        trip_type: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodEnum<["family", "honeymoon", "friends", "solo", "corporate", "group_tour", "pilgrimage", "other"]>>>, "family" | "honeymoon" | "friends" | "solo" | "corporate" | "group_tour" | "pilgrimage" | "other" | undefined, "family" | "honeymoon" | "friends" | "solo" | "corporate" | "group_tour" | "pilgrimage" | "other" | null | undefined>;
+        budget_inr: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodNumber>>, number | undefined, number | null | undefined>;
+        budget_basis: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodEnum<["total", "per_person"]>>>, "total" | "per_person" | undefined, "total" | "per_person" | null | undefined>;
+        special_requests: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodArray<z.ZodString, "many">>>, string[], string[] | null | undefined>;
+    }, "strip", z.ZodTypeAny, {
+        special_requests: string[];
+        destination?: string | undefined;
+        origin_city?: string | undefined;
+        travel_month?: string | undefined;
+        travel_start_date?: string | undefined;
+        duration_days?: number | undefined;
+        adults?: number | undefined;
+        children?: number | undefined;
+        travelers_total?: number | undefined;
+        trip_type?: "family" | "honeymoon" | "friends" | "solo" | "corporate" | "group_tour" | "pilgrimage" | "other" | undefined;
+        budget_inr?: number | undefined;
+        budget_basis?: "total" | "per_person" | undefined;
+    }, {
+        destination?: string | null | undefined;
+        origin_city?: string | null | undefined;
+        travel_month?: string | null | undefined;
+        travel_start_date?: string | null | undefined;
+        duration_days?: number | null | undefined;
+        adults?: number | null | undefined;
+        children?: number | null | undefined;
+        travelers_total?: number | null | undefined;
+        trip_type?: "family" | "honeymoon" | "friends" | "solo" | "corporate" | "group_tour" | "pilgrimage" | "other" | null | undefined;
+        budget_inr?: number | null | undefined;
+        budget_basis?: "total" | "per_person" | null | undefined;
+        special_requests?: string[] | null | undefined;
+    }>;
+}, "strip", z.ZodTypeAny, {
+    questions: string[];
+    intent: "travel_inquiry" | "support" | "general_inquiry" | "refund_request" | "spam";
+    sentiment: "positive" | "neutral" | "urgent" | "frustrated";
+    confidence: number;
+    travel: {
+        special_requests: string[];
+        destination?: string | undefined;
+        origin_city?: string | undefined;
+        travel_month?: string | undefined;
+        travel_start_date?: string | undefined;
+        duration_days?: number | undefined;
+        adults?: number | undefined;
+        children?: number | undefined;
+        travelers_total?: number | undefined;
+        trip_type?: "family" | "honeymoon" | "friends" | "solo" | "corporate" | "group_tour" | "pilgrimage" | "other" | undefined;
+        budget_inr?: number | undefined;
+        budget_basis?: "total" | "per_person" | undefined;
+    };
+    name?: string | undefined;
+}, {
+    travel: {
+        destination?: string | null | undefined;
+        origin_city?: string | null | undefined;
+        travel_month?: string | null | undefined;
+        travel_start_date?: string | null | undefined;
+        duration_days?: number | null | undefined;
+        adults?: number | null | undefined;
+        children?: number | null | undefined;
+        travelers_total?: number | null | undefined;
+        trip_type?: "family" | "honeymoon" | "friends" | "solo" | "corporate" | "group_tour" | "pilgrimage" | "other" | null | undefined;
+        budget_inr?: number | null | undefined;
+        budget_basis?: "total" | "per_person" | null | undefined;
+        special_requests?: string[] | null | undefined;
+    };
+    name?: string | null | undefined;
+    questions?: string[] | null | undefined;
+    intent?: "travel_inquiry" | "support" | "general_inquiry" | "refund_request" | "spam" | undefined;
+    sentiment?: "positive" | "neutral" | "urgent" | "frustrated" | undefined;
+    confidence?: number | undefined;
+}>;
+export declare const FollowupDraftResponseSchema: z.ZodObject<{
+    draft_text: z.ZodString;
+    confidence: z.ZodDefault<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    confidence: number;
+    draft_text: string;
+}, {
+    draft_text: string;
     confidence?: number | undefined;
 }>;
 export declare const InboundLeadPayloadSchema: z.ZodObject<{

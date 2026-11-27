@@ -42,6 +42,18 @@ export class ApiClient {
     return res.json();
   }
 
+  static clearAuth() {
+    this.token = null;
+    this.tenantId = null;
+    localStorage.removeItem('smb_token');
+    localStorage.removeItem('smb_tenant_id');
+  }
+
+  // Demo configuration (business vertical, AI engine, demo business identity)
+  static getConfig() {
+    return this.request('/config');
+  }
+
   // Auth
   static async signup(data: any) {
     const res = await this.request('/auth/signup', {

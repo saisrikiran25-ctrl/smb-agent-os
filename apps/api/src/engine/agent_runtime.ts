@@ -17,6 +17,23 @@ import {
   LeadExtractionResult,
   ProductContextItem,
 } from '@smb/shared';
+import { missingTravelFields, scoreTravelLead, travelerCount } from './travel_lead_scoring';
+
+/** One-line summary shown as the approval "reason" for a travel lead. */
+function describeTravelLead(lead: LeadExtractionResult): string {
+  const t = lead.travel || {};
+  const parts: string[] = [];
+  if (t.destination) parts.push(t.destination);
+  const count = travelerCount(t);
+  if (count) parts.push(`${count} traveller${count > 1 ? 's' : ''}`);
+  if (t.travel_month || t.travel_start_date) parts.push(String(t.travel_start_date || t.travel_month));
+  if (t.budget_inr) {
+    parts.push(`₹${t.budget_inr.toLocaleString('en-IN')}${t.budget_basis === 'per_person' ? '/person' : ''}`);
+  }
+  const score = lead.lead_score;
+  const head = score ? `${score.tier.toUpperCase()} lead (${score.score}/100)` : 'Travel lead';
+  return parts.length ? `${head}: ${parts.join(', ')}` : `${head}: details still needed`;
+}
 
 export interface WorkflowRunResult {
   execution: WorkflowExecutionRecord;
@@ -130,6 +147,14 @@ export class AgentRuntimeEngine {
       if (!extracted.phone && params.sender_phone) extracted.phone = params.sender_phone;
       if (!extracted.name && params.sender_name) extracted.name = params.sender_name;
 
+      // Travel leads: code (not the model) decides which details are still missing.
+      if (extracted.travel) {
+        const missing = missingTravelFields(extracted.travel);
+        extracted.missing_information = Array.from(
+          new Set([...(extracted.missing_information || []), ...missing])
+        );
+      }
+
       execution = await this.execRepo.updateStatus(tenantId, execution.id, 'CLASSIFIED', {
         extracted_data: extracted,
       });
@@ -164,8 +189,12 @@ export class AgentRuntimeEngine {
       }
 
       // Step 4: State = CONTEXT_RETRIEVED (Knowledge Hub Search)
-      const query = extracted.product || params.message_text;
-      const knowledgeResult = await this.toolGateway.retrieve_product_context(ctx, query);
+      const query = extracted.travel
+        ? extracted.travel.destination || ''
+        : extracted.product || params.message_text;
+      const knowledgeResult = query
+        ? await this.toolGateway.retrieve_product_context(ctx, query)
+        : { matched_products: [], prices: [], availability: [], items: [], source_document_id: undefined };
 
       execution = await this.execRepo.updateStatus(tenantId, execution.id, 'CONTEXT_RETRIEVED', {
         context_data: knowledgeResult.items,
@@ -179,6 +208,38 @@ export class AgentRuntimeEngine {
         { query },
         { matched_count: knowledgeResult.items.length }
       );
+
+      // Step 4b (travel): deterministic lead score, computed in code from the
+      // extracted details and the verified packages that matched.
+      if (extracted.travel) {
+        extracted.lead_score = scoreTravelLead({
+          travel: extracted.travel,
+          name: extracted.name,
+          phone: extracted.phone,
+          matchedPackages: knowledgeResult.items,
+        });
+        execution = await this.execRepo.updateStatus(tenantId, execution.id, 'CONTEXT_RETRIEVED', {
+          extracted_data: extracted,
+        });
+        await this.execRepo.recordStep(
+          tenantId,
+          execution.id,
+          'score_lead',
+          3,
+          'COMPLETED',
+          { travel: extracted.travel },
+          extracted.lead_score
+        );
+        await this.auditRepo.append({
+          tenant_id: tenantId,
+          execution_id: execution.id,
+          actor_type: 'system',
+          event_type: 'lead_scored',
+          action: 'score_travel_lead',
+          inputs: { travel: extracted.travel },
+          outputs: extracted.lead_score,
+        });
+      }
 
       // Step 5: State = PLAN_CREATED (Draft follow-up message grounded in retrieved facts)
       const businessName = tenant.name || 'Our Company';
@@ -213,8 +274,10 @@ export class AgentRuntimeEngine {
         execution_id: execution.id,
         workflow_id: this.workflowDef.id,
         step_name: 'send_external_message',
-        action_description: `Send WhatsApp follow-up message to ${recipient}`,
-        reason: `Inbound lead for ${extracted.product || 'general products'} (${extracted.quantity || 'unspecified'} units)`,
+        action_description: `Send ${params.channel === 'web_form' ? 'web-form' : 'WhatsApp'} follow-up to ${
+          extracted.name ? `${extracted.name} (${recipient})` : recipient
+        }`,
+        reason: extracted.travel ? describeTravelLead(extracted) : `Inbound lead for ${extracted.product || 'general products'} (${extracted.quantity || 'unspecified'} units)`,
         data_used: {
           lead_extraction: extracted,
           verified_products: knowledgeResult.matched_products,
@@ -313,15 +376,20 @@ export class AgentRuntimeEngine {
 
     // Sub-step A: Update CRM Record (Idempotent)
     try {
+      const travel = leadData.travel;
       crmResult = await this.toolGateway.create_crm_record(ctx, {
         external_lead_id: inputPayload.external_lead_id || executionId,
         contact_name: leadData.name,
         phone: leadData.phone || inputPayload.sender_phone,
-        product_requested: leadData.product,
-        quantity: leadData.quantity,
-        delivery_location: leadData.delivery_location,
-        budget: leadData.budget,
-        qualification_score: leadData.confidence,
+        product_requested: travel ? travel.destination || 'Travel enquiry' : leadData.product,
+        quantity: travel ? travelerCount(travel) : leadData.quantity,
+        delivery_location: travel ? travel.origin_city : leadData.delivery_location,
+        budget: travel
+          ? travel.budget_inr
+            ? `${travel.budget_inr}${travel.budget_basis === 'per_person' ? ' per person' : ''}`
+            : undefined
+          : leadData.budget,
+        qualification_score: leadData.lead_score ? leadData.lead_score.score / 100 : leadData.confidence,
         extracted_fields: leadData,
       });
 

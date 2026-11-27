@@ -8,6 +8,7 @@ import {
 } from '../repositories';
 import { AgentRuntimeEngine } from '../engine/agent_runtime';
 import { ToolGatewayService } from '../tools/tool_gateway';
+import { createAIProvider } from '../ai';
 import { authenticate, AuthenticatedRequest } from '../middleware/auth.middleware';
 import {
   INBOUND_LEAD_WORKFLOW_DEFINITION,
@@ -20,7 +21,7 @@ const execRepo = new WorkflowExecutionRepository(db);
 const approvalRepo = new ApprovalRepository(db);
 const auditRepo = new AuditRepository(db);
 const leadRepo = new CustomerLeadRepository(db);
-const toolGateway = new ToolGatewayService(db);
+const toolGateway = new ToolGatewayService(db, createAIProvider());
 const runtimeEngine = new AgentRuntimeEngine(db, toolGateway);
 
 workflowRouter.use(authenticate);

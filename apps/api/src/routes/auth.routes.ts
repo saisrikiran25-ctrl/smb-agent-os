@@ -2,6 +2,8 @@ import { Router, Request, Response } from 'express';
 import { AuthService } from '../services/auth.service';
 import { getDatabase } from '../db/database';
 import { authenticate, AuthenticatedRequest } from '../middleware/auth.middleware';
+import { getBusinessVertical } from '../ai';
+import { seedTravelCatalogue } from '../demo/travel_catalogue';
 
 export const authRouter = Router();
 const authService = new AuthService(getDatabase());
@@ -13,6 +15,12 @@ authRouter.post('/signup', async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'companyName, name, email, and password are required' });
     }
     const session = await authService.signup({ companyName, name, email, password, industry });
+
+    // Travel demo: give a new travel business a sample package catalogue to ground replies in.
+    if (getBusinessVertical() === 'travel' && /travel|tour/i.test(industry || '')) {
+      await seedTravelCatalogue(getDatabase(), session.tenant.id);
+    }
+
     res.status(201).json(session);
   } catch (err: any) {
     res.status(400).json({ error: err.message });

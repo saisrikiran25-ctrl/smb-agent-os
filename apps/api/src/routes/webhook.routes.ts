@@ -2,11 +2,12 @@ import { Router, Request, Response } from 'express';
 import { getDatabase } from '../db/database';
 import { AgentRuntimeEngine } from '../engine/agent_runtime';
 import { ToolGatewayService } from '../tools/tool_gateway';
+import { createAIProvider } from '../ai';
 import { AuditRepository, TenantRepository } from '../repositories';
 
 export const webhookRouter = Router();
 const db = getDatabase();
-const toolGateway = new ToolGatewayService(db);
+const toolGateway = new ToolGatewayService(db, createAIProvider());
 const runtimeEngine = new AgentRuntimeEngine(db, toolGateway);
 const auditRepo = new AuditRepository(db);
 const tenantRepo = new TenantRepository(db);

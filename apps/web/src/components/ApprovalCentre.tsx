@@ -13,6 +13,13 @@ import {
   Sparkles,
   MessageCircle,
 } from 'lucide-react';
+import { TravelLeadSummary, parseMaybeJson } from './TravelLeadSummary';
+
+/** Shows the time of a request, or "just now" if the stored timestamp cannot be read. */
+function formatTime(value: any): string {
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? 'just now' : d.toLocaleTimeString();
+}
 
 interface ApprovalCentreProps {
   approvals: any[];
@@ -116,9 +123,9 @@ export const ApprovalCentre: React.FC<ApprovalCentreProps> = ({
       ) : (
         <div className="grid grid-cols-1 gap-6">
           {approvals.map((item) => {
-            const dataUsed = item.data_used || {};
-            const content = item.generated_content || {};
-            const lead = dataUsed.lead_extraction || {};
+            const dataUsed = parseMaybeJson(item.data_used);
+            const content = parseMaybeJson(item.generated_content);
+            const lead = dataUsed.lead_extraction || content.lead_data || {};
             const isLoading = loadingAction === item.id;
 
             return (
@@ -150,7 +157,7 @@ export const ApprovalCentre: React.FC<ApprovalCentreProps> = ({
                     </div>
                     <div className="flex items-center justify-end space-x-1 text-slate-400">
                       <Clock className="w-3.5 h-3.5" />
-                      <span>{new Date(item.created_at).toLocaleTimeString()}</span>
+                      <span>{formatTime(item.created_at)}</span>
                     </div>
                   </div>
                 </div>
@@ -163,6 +170,19 @@ export const ApprovalCentre: React.FC<ApprovalCentreProps> = ({
                       <Database className="w-4 h-4" />
                       <span>Data Used by Agent</span>
                     </div>
+                    {lead.travel ? (
+                      <div className="space-y-3">
+                        <TravelLeadSummary lead={lead} compact />
+                        <div className="flex justify-between py-1 border-t border-slate-900 text-xs">
+                          <span className="text-slate-400">Package used in reply:</span>
+                          <span className="font-medium text-emerald-400 text-right">
+                            {dataUsed.verified_products?.length
+                              ? dataUsed.verified_products.join(', ')
+                              : 'No matching package (reply asks for details)'}
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
                     <div className="space-y-2 text-xs">
                       <div className="flex justify-between py-1 border-b border-slate-900">
                         <span className="text-slate-400">Product:</span>
@@ -183,6 +203,7 @@ export const ApprovalCentre: React.FC<ApprovalCentreProps> = ({
                         </span>
                       </div>
                     </div>
+                    )}
                   </div>
 
                   {/* Right Column: Generated Message Draft */}

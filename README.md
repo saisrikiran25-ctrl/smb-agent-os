@@ -122,3 +122,15 @@ PLAN_CREATED -> VALIDATED -> AWAITING_APPROVAL -> EXECUTING -> COMPLETED
 | Tests | Vitest |
 | CI | GitHub Actions |
 | Container | Docker Compose |
+
+## Travel lead qualification (branch `feat/travel-lead-qualification`)
+
+The app now runs as a travel agency demo by default (`BUSINESS_VERTICAL=travel`). Set `BUSINESS_VERTICAL=agro` for the original demo.
+
+- **Reads enquiries** with Google Gemini (`GEMINI_API_KEY` in `apps/api/.env`, see `.env.example`). Without a key, or if a call fails, a rule-based reader handles English enquiries and the UI says which one was used.
+- **Scores leads in code, not by the model:** hot, warm or cold out of 100, with every point explained (`apps/api/src/engine/travel_lead_scoring.ts`).
+- **Drafts replies grounded in the package catalogue.** It never quotes a price that isn't in the Knowledge Hub, and it's honest when a budget is too low.
+- **Keeps the approval gate.** Nothing is sent without a human approving it. Complaints, prompt-injection attempts and unreadable messages escalate to the owner.
+- The demo business gets 7 **sample** packages (`apps/api/src/demo/travel_catalogue.ts`). Their prices are illustrative.
+
+Tests: `cd apps/api && npx vitest run` (28 tests, 17 of them for the travel flow).

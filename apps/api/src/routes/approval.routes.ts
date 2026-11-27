@@ -3,13 +3,14 @@ import { getDatabase } from '../db/database';
 import { ApprovalRepository, WorkflowExecutionRepository } from '../repositories';
 import { AgentRuntimeEngine } from '../engine/agent_runtime';
 import { ToolGatewayService } from '../tools/tool_gateway';
+import { createAIProvider } from '../ai';
 import { authenticate, AuthenticatedRequest, requireRole } from '../middleware/auth.middleware';
 
 export const approvalRouter = Router();
 const db = getDatabase();
 const approvalRepo = new ApprovalRepository(db);
 const execRepo = new WorkflowExecutionRepository(db);
-const toolGateway = new ToolGatewayService(db);
+const toolGateway = new ToolGatewayService(db, createAIProvider());
 const runtimeEngine = new AgentRuntimeEngine(db, toolGateway);
 
 approvalRouter.use(authenticate);
