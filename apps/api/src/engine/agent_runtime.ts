@@ -170,8 +170,14 @@ export class AgentRuntimeEngine {
         extracted.intent === 'spam' ||
         extracted.missing_information.includes('invalid_prompt_injection_attempt')
       ) {
+        const escalationReason =
+          extracted.intent === 'refund_request'
+            ? 'Customer is asking about a refund, cancellation or complaint.'
+            : extracted.intent === 'spam'
+            ? extracted.questions?.join(', ') || 'Message looks like spam or an attempt to manipulate the assistant.'
+            : extracted.questions?.join(', ') || 'Low confidence or prohibited inquiry';
         execution = await this.execRepo.updateStatus(tenantId, execution.id, 'ESCALATED', {
-          error_message: `Escalated: ${extracted.questions?.join(', ') || 'Low confidence or prohibited inquiry'}`,
+          error_message: `Escalated: ${escalationReason}`,
         });
 
         await this.auditRepo.append({

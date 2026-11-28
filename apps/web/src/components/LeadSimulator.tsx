@@ -16,7 +16,7 @@ import { TravelLeadSummary, parseMaybeJson } from './TravelLeadSummary';
 interface LeadSimulatorProps {
   onLeadTriggered: () => void;
   isTravel?: boolean;
-  engine?: { engine?: string; model?: string } | null;
+  engine?: { engine?: string; model?: string; via?: string } | null;
 }
 
 const TRAVEL_PRESETS = [
@@ -190,9 +190,12 @@ export const LeadSimulator: React.FC<LeadSimulatorProps> = ({ onLeadTriggered, i
         {isTravel && engine?.engine && (
           <p className="text-xs mt-2 text-slate-500">
             AI engine:{' '}
-            <span className={engine.engine === 'gemini' ? 'text-emerald-400 font-semibold' : 'text-amber-300 font-semibold'}>
-              {engine.engine === 'gemini' ? `Gemini (${engine.model})` : engine.engine}
+            <span className={engine.engine === 'claude' ? 'text-emerald-400 font-semibold' : 'text-amber-300 font-semibold'}>
+              {engine.engine === 'claude' ? `Claude (${engine.model}) via ${engine.via}` : engine.engine}
             </span>
+            {engine.engine === 'claude' && (
+              <span className="text-slate-500"> · each enquiry takes about 15–20 seconds to read and reply to</span>
+            )}
           </p>
         )}
       </div>
@@ -299,7 +302,13 @@ export const LeadSimulator: React.FC<LeadSimulatorProps> = ({ onLeadTriggered, i
               className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-lg shadow-indigo-600/30 flex items-center justify-center space-x-2 transition-all"
             >
               <Send className="w-4 h-4" />
-              <span>{loading ? 'Executing State Machine...' : 'Simulate Inbound Lead'}</span>
+              <span>
+                {loading
+                  ? isTravel && engine?.engine === 'claude'
+                    ? 'Claude is reading the enquiry...'
+                    : 'Executing State Machine...'
+                  : 'Simulate Inbound Lead'}
+              </span>
             </button>
           </form>
         </div>

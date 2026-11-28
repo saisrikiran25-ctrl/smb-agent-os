@@ -12,6 +12,7 @@
     "test:eval": "vitest run src/tests/eval_harness.test.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@smb/shared": "*",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",

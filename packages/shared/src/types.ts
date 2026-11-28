@@ -111,7 +111,7 @@ export interface LeadExtractionResult {
   confidence: number;
   travel?: TravelLeadDetails;
   lead_score?: LeadScore;
-  extraction_source?: 'gemini' | 'rules';
+  extraction_source?: 'claude' | 'rules';
   extraction_note?: string;
 }
 

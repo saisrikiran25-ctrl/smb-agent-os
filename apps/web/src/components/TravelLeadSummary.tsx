@@ -93,12 +93,12 @@ export const TravelLeadSummary: React.FC<{ lead: any; compact?: boolean }> = ({ 
         {lead?.extraction_source && (
           <span className="inline-flex items-center space-x-1 px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-slate-400">
             <Cpu className="w-3 h-3" />
-            <span>Read by {lead.extraction_source === 'gemini' ? 'Gemini' : 'rule-based fallback'}</span>
+            <span>Read by {lead.extraction_source === 'claude' ? 'Claude' : 'rule-based fallback'}</span>
           </span>
         )}
       </div>
 
-      {lead?.extraction_note && (
+      {lead?.extraction_note && lead?.extraction_source !== 'claude' && (
         <p className="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5">
           {lead.extraction_note}
         </p>

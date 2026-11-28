@@ -245,7 +245,7 @@ export class RuleBasedTravelProvider extends MockAIProvider {
         intent: 'general_inquiry',
         sentiment: 'neutral',
         questions: [
-          `Message is written in an Indian script (detected: ${language}). The rule-based reader only understands English; set GEMINI_API_KEY to read multilingual enquiries.`,
+          `Message is written in an Indian script (detected: ${language}). The rule-based reader only understands English; connect Claude (ANTHROPIC_API_KEY or a Claude Code login) to read multilingual enquiries.`,
         ],
         extraction_source: 'rules',
       };
