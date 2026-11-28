@@ -210,7 +210,11 @@ export class MemoryDatabase implements IDatabase {
 
     // INSERT handling
     if (lower.startsWith('insert into')) {
-      const match = trimmed.match(/insert\s+into\s+([a-zA-Z0-9_]+)\s*\(([\s\S]+?)\)\s*values\s*\(([\s\S]+?)\)/i);
+      // The VALUES group is greedy up to the closing parenthesis before an optional RETURNING,
+      // so values such as NOW() keep their own parentheses (a lazy match stopped at "NOW(").
+      const match = trimmed.match(
+        /insert\s+into\s+([a-zA-Z0-9_]+)\s*\(([\s\S]+?)\)\s*values\s*\(([\s\S]*)\)\s*(?:returning[\s\S]*)?;?\s*$/i
+      );
       if (match) {
         const tableName = match[1];
         const cols = match[2].split(',').map((c) => c.trim().replace(/["`]/g, ''));
